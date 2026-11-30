@@ -1,6 +1,6 @@
 # Install ScGeo
 
-**Development checkout:** 0.2.1 is a release candidate, not a published package. The pinned commands below install the verified 0.2.0 distribution. Test the candidate only from an explicitly reviewed source commit or wheel in an isolated environment.
+**0.2.1 distribution status:** The visualization update is tagged and the [Bioconda 0.2.1 recipe](https://github.com/bioconda/bioconda-recipes/pull/72261) has merged. See [Bioconda status and channel verification](BIOCONDA.md). The pinned pip commands below retain the independently verified 0.2.0 distribution baseline; they are not a statement that 0.2.1 is absent from PyPI. For exact reproduction of the 0.2.1 public galleries, use the recorded source commit in their [workflow guides](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md).
 
 [Quick start](QUICKSTART.md) · [API reference](api_reference.md) · [Paper reproduction](REPRODUCIBILITY.md)
 
@@ -65,9 +65,7 @@ python -m pip check
 ```
 
 Conda supplies the environment and pip installs the released ScGeo package.
-As of **17 November 2026**, native Bioconda publication is pending in
-[PR #70318](https://github.com/bioconda/bioconda-recipes/pull/70318).
-See [Bioconda status](BIOCONDA.md) for the submission and publication checks.
+The original native Bioconda recipe has been accepted, and [PR #72261](https://github.com/bioconda/bioconda-recipes/pull/72261) merged the 0.2.1 update on 29 November 2026. The actual channel build and fresh installation must be checked separately. See [Bioconda status and verification commands](BIOCONDA.md#verify-the-channel-installation).
 
 The repository's [`environment-user.yml`](../environment-user.yml) installs a
 conda-forge scientific stack followed by **GitHub main.zip**. Use it for current
