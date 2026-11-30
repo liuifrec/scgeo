@@ -1,5 +1,7 @@
 # Real-data plotting validation
 
+**ScGeo 0.2.1 on biological studies:** Browse the [41 original native plot exports and results notebooks](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) from three public biological datasets. These are checksum-recorded source-run outputs, distinct from the synthetic and supplied-velocity examples below. The gallery also retains 11 aggregate molecular illustrations and links to the full application notebooks.
+
 Use the upgraded plotting API on public single-cell data with supplied
 annotations, fitted embeddings, and, for the pancreas example, existing
 projected velocity. The gallery records the exact downloaded bytes, preserves
