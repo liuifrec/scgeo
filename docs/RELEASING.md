@@ -2,11 +2,11 @@
 
 ## Current release status
 
-The 0.2.1 visualization candidate is under review. Do not tag or promote it until CI and real-data visual review are complete. The production 0.2.0 release record below remains unchanged.
+The 0.2.1 visualization update is tagged at `4ad729e87c4ed27490fed1a9c95a41e0083d716f`, with the same source tree as the tested PR #30 candidate `683228b1c52808d3cc5df2de5f6e104932c29328`. The PR's documentation, packaging and release-check workflows passed (15 successful jobs; two publication-only skips). The companion [native public-data gallery](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) records the completed 0.2.1 source runs. The [Bioconda 0.2.1 autobump](https://github.com/bioconda/bioconda-recipes/pull/72261) merged on 29 November 2026; its declared sdist SHA256 is recorded in [Bioconda status](BIOCONDA.md). This is independent evidence of an accepted recipe, not a substitute for recording the original tag-push staging run, production promotion and live-index hashes, or fresh channel installation. Do not recreate or move the existing tag or re-upload an existing version. The verified production 0.2.0 release record below remains unchanged.
 
 The first production release, ScGeo 0.1.0, was published on
 [PyPI](https://pypi.org/project/scgeo/0.1.0/) on 15 October 2026. Native Bioconda
-publication is tracked separately in [PR #70318](https://github.com/bioconda/bioconda-recipes/pull/70318).
+publication began with the now-merged [PR #70318](https://github.com/bioconda/bioconda-recipes/pull/70318); later upstream updates are tracked in [Bioconda status](BIOCONDA.md).
 ScGeo 0.2.0 was published on [production PyPI](https://pypi.org/project/scgeo/0.2.0/) on 26 November 2026. The verified public installation is `python -m pip install scgeo==0.2.0`. User commands are in [Installation](INSTALLATION.md).
 
 The historical 0.1.0 production promotion remains documented in
@@ -136,9 +136,7 @@ The release sdist includes `scripts/smoke_installation.py` for recipe testing.
 Adapt the recipe to current Bioconda lint/testing requirements and submit it
 under `recipes/scgeo/`. A tested local recipe is not a channel publication.
 
-Wait for Bioconda review, build, upload, and a fresh channel installation before
-advertising a Bioconda install command. Bioconda is for Linux/macOS; native
-Windows users retain the pip or conda-plus-pip route.
+The initial recipe is already accepted and BiocondaBot automatically updates it from PyPI releases. Check the existing upstream recipe and autobump PR before proposing a manual change. PR #72261 merged 0.2.1; do not open a duplicate update. Verify the matching channel build, fresh installation, runtime version and dependency smoke check as described in [Bioconda status](BIOCONDA.md). Bioconda is for Linux/macOS; native Windows users retain the pip or conda-plus-pip route.
 
 ## Official guidance
 

@@ -1,20 +1,50 @@
-# Bioconda submission for ScGeo 0.1.0
+# Bioconda distribution status
 
-**Status checked 17 November 2026:** [PR #70318](https://github.com/bioconda/bioconda-recipes/pull/70318)
-is open, with successful technical checks and maintainer review/merge pending.
-The package is not yet present in the Bioconda registry. Use the released
-[pip or conda-managed installation](INSTALLATION.md) in the meantime.
+**Checked 1 December 2026.** The [original 0.1.0 recipe PR #70318](https://github.com/bioconda/bioconda-recipes/pull/70318) merged on 19 November 2026 (UTC). The automated [update PR #72261](https://github.com/bioconda/bioconda-recipes/pull/72261) initially targeted 0.2.0, advanced to 0.2.1, and merged on 29 November 2026 at 06:39 UTC. No duplicate version-bump PR is needed for this update.
 
-The [merge queue](https://github.com/bioconda/bioconda-recipes/runs/130368142817)
-requires an approving review. The author's earlier queue command was rejected
-because it requires upstream write permission. A Bioconda maintainer must
-approve and queue/merge the submission; do not open a duplicate PR.
-Advertise native availability after the channel upload and a fresh installation
-have both been verified.
+## Accepted 0.2.1 recipe
+
+| Item | Verified upstream recipe record |
+| --- | --- |
+| Version | `0.2.1` |
+| Build number / architecture | `0` / `noarch: python` |
+| Merge commit | [`9358e97`](https://github.com/bioconda/bioconda-recipes/commit/9358e978f1d3147a0829929f257fdc1d065763e9) |
+| Recipe | [Exact merged recipe](https://github.com/bioconda/bioconda-recipes/blob/9358e978f1d3147a0829929f257fdc1d065763e9/recipes/scgeo/meta.yaml) |
+| Source URL | https://pypi.org/packages/source/s/scgeo/scgeo-0.2.1.tar.gz |
+| Source SHA256 | `ad68e4a8261cad89e238807a16f816fbd4f5021e712e6ef9eecee2e729ba0774` |
+| Python | `>=3.9` |
+| Maintainer | `liuifrec` |
+
+The upstream recipe uses the PyPI source archive (not GitHub main), retains the core dependencies and minor-version run export, and imports the ScGeo modules and checks the runtime version and callable `tl.robust_shift`. Mergify approved the successful autobump. This verifies recipe acceptance and its declared source digest, not the checksum of a built conda artifact or a fresh installation from the production channel. Bioconda builds/tests again on merge and uploads successful builds; the channel can be checked separately. The current live 0.2.1 channel record and PyPI file hashes have not yet been independently confirmed in this review.
+
+## Verify the channel installation
+
+On Linux/macOS (or Linux in WSL), check that the matching version is available:
+
+```bash
+conda search --override-channels -c conda-forge -c bioconda scgeo=0.2.1 --info
+```
+
+If a build is listed, create a fresh environment rather than changing an analysis environment:
+
+```bash
+conda create -n scgeo-bioconda-021 --override-channels -c conda-forge -c bioconda --strict-channel-priority python=3.12 scgeo=0.2.1
+conda activate scgeo-bioconda-021
+conda list scgeo --show-channel-urls
+python -c "import scgeo as sg; print(sg.__version__); assert sg.__version__ == '0.2.1'; assert callable(sg.tl.robust_shift); assert callable(sg.pl.geometry_dynamics_atlas); assert callable(sg.pl.recovery_compass); assert callable(sg.pl.shift_curves); assert callable(sg.pl.shift_embedding)"
+```
+
+Expected runtime version: `0.2.1`. Record the actual channel/build string and smoke-test output before certifying a native installation. Optional Scanpy, scVelo, notebooks and Census dependencies are not part of the core conda recipe. Native Windows users should use pip or conda-plus-pip. See [Installation](INSTALLATION.md) for the verified pip baseline and optional dependencies.
+
+[Browse real native 0.2.1 figures](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) generated from the tested source commit. Their source-run provenance is distinct from installation of a packaged distribution.
+
+## Historical 0.1.0 submission
+
+The original acceptance and immutable source record are retained below. The files under `packaging/bioconda/recipes/scgeo/` in this repository are the historical submission snapshot, not the live upstream 0.2.1 recipe. BiocondaBot manages the upstream recipe's version bumps.
 
 ## Exact release source
 
-This candidate builds the published PyPI source distribution, not GitHub main:
+The original 0.1.0 submission built the published PyPI source distribution, not GitHub main:
 
 - Version: `0.1.0`
 - Source: `https://pypi.org/packages/source/s/scgeo/scgeo-0.1.0.tar.gz`
@@ -48,8 +78,7 @@ include dependencies listed in `test.requires`.
 
 ## Submission record and maintainer follow-up
 
-The existing PR was submitted using the following process; continue that PR for
-review and any requested corrections.
+The original PR was submitted using the following process. It has since merged; this is the historical submission record, not an instruction to submit it again.
 
 1. Fork `bioconda/bioconda-recipes` into the `liuifrec` account. No separate
    Bioconda account, upload token or Trusted Publisher is needed for this route.
@@ -73,23 +102,11 @@ also built the native package and passed its dependency, smoke, and runtime
 container tests. The green Bioconda OSX-64 job skips this noarch build, so it is
 not an independent macOS runtime test. These checks do not rerun manuscript analyses.
 
-## Installation after channel publication
-
-Only after a successful upstream upload and fresh-environment verification:
-
-```bash
-conda create -n scgeo --override-channels -c conda-forge -c bioconda --strict-channel-priority python=3.12 scgeo=0.1.0
-conda activate scgeo
-python -c "import scgeo; print(scgeo.__version__)"
-```
-
-Bioconda supports Linux and macOS, not native Windows. Native Windows users can
-continue using the published pip package or the conda-plus-pip environment.
-Do not alter the existing PyPI publisher, TestPyPI publisher, or release tag.
 
 ## Official guidance
 
-- https://bioconda.github.io/contributor/setup.html
+- https://bioconda.github.io/recipes/scgeo/README.html
+- https://anaconda.org/bioconda/scgeo/files
+- https://bioconda.github.io/faqs.html
+- https://bioconda.github.io/contributor/updating.html
 - https://bioconda.github.io/contributor/workflow.html
-- https://bioconda.github.io/contributor/guidelines.html
-- https://bioconda.github.io/contributor/linting.html

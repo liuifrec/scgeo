@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.2.1 — planned visualization patch
+## 0.2.1 — tagged visualization patch
 
 - Add an adaptive response compass that omits wholly unavailable alignment or sample-abundance panels, retains the original sources, and allocates physical space for long labels and legends. Fixed summary retains five axes and caller-owned axes retain their positions.
 - Wrap long automatic graph labels, consider wider deterministic callout positions, and keep manual offsets and numerical anchors unchanged.
 - Use multi-row sample-center plots by default for more than three states, with common coordinate scales; allow a two-panel geometry/evidence atlas to use the adaptive evidence strip.
 - Present readable coverage labels and use uniform explicit contrast labels in exported report tables when provenance is absent.
-- Statistical estimators, input data, manuscript checkpoints and the production 0.2.0 package are unchanged. This candidate requires CI and real-data visual review before publication.
+- Statistical estimators, input data, manuscript checkpoints and the production 0.2.0 package are unchanged. The visualization candidate passed PR CI, and the companion [real-data gallery](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) preserves the native outputs from the tested source. The upstream [Bioconda update](https://github.com/bioconda/bioconda-recipes/pull/72261) merged on 29 November 2026; see [distribution status](docs/BIOCONDA.md) for the recipe record and remaining channel-installation verification.
 
 ## 0.2.0 — 26 November 2026
 
