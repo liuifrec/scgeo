@@ -22,8 +22,15 @@ _ADDED_COLUMNS = {
     "mean", "pvalue", "significant_mean", "interaction_score", "direction_status",
     "direction_basis", "sender", "receiver", "sender_partner", "receiver_partner",
     "population_status_a", "population_status_b", "n_cells_a", "n_cells_b",
-    "coverage_status", "molecular_coverage_status", "mean_status",
+    "coverage_status", "molecular_coverage_status", "mean_status", "donor_id", "pool_id",
+    "ligand_partner", "receptor_partner", "population_pair_type", "directionality_source",
+    "estimate", "status", "interaction_eligible",
 }
+
+_ADDED_COLUMNS.update(f"{role}_{suffix}" for role in ("sender", "receiver", "ligand", "receptor")
+                      for suffix in ("n_cells", "population_status", "state_id", "n_required_subunits",
+                                     "n_measured_subunits", "n_supported_subunits", "min_expression_fraction",
+                                     "subunit_status", "secreted", "transmembrane"))
 
 
 def _is_missing(value):
@@ -46,7 +53,8 @@ def _label(value, name):
 def _read_table(value, name):
     if isinstance(value, pd.DataFrame):
         table = value.copy(deep=True)
-        receipt = {"kind": "dataframe"}
+        receipt = {"kind": "dataframe", "sha256": hashlib.sha256(
+            table.to_csv(index=False).encode()).hexdigest(), "hash_encoding": "pandas CSV UTF-8, index=False"}
     elif isinstance(value, (str, Path)):
         path = Path(value)
         with path.open(encoding="utf-8-sig", newline="") as stream:
@@ -103,8 +111,10 @@ def _numeric(values, name, *, upper=None):
     return result
 
 
-def _prepare_table(table, name, separator, *, require_identity):
-    required = set(_IDENTITY) if require_identity else {"id_cp_interaction"}
+def _prepare_table(table, name, separator, *, require_identity, require_pairs=True):
+    required = (set(_IDENTITY) if require_identity is True else
+                {"id_cp_interaction", "partner_a", "partner_b"} if require_identity == "catalog" else
+                {"id_cp_interaction"})
     if not required <= set(table.columns):
         raise ValueError(f"{name} is missing required columns: {sorted(required - set(table.columns))}.")
     pairs, metadata = [], []
@@ -118,7 +128,7 @@ def _prepare_table(table, name, separator, *, require_identity):
             pairs.append(column)
         else:
             metadata.append(column)
-    if not pairs:
+    if require_pairs and not pairs:
         raise ValueError(f"{name} has no cell-type pair columns using separator {separator!r}.")
     reserved = set(metadata) & _ADDED_COLUMNS
     if reserved:
@@ -138,7 +148,7 @@ def _prepare_table(table, name, separator, *, require_identity):
             for value in table[column].dropna():
                 if isinstance(value, (float, np.floating, complex, np.complexfloating)) and not np.isfinite(value):
                     raise ValueError(f"{name}.{column} contains a nonfinite metadata value.")
-        if column in _IDENTITY:
+        if column in required:
             for value in table[column]:
                 _label(value, f"{name}.{column}")
         if column in {"partner_a", "partner_b"}:
@@ -205,7 +215,9 @@ def cellphonedb_results(
     means, *, source_id, sample_id, condition, method, method_version,
     database_version, normalization, pvalues=None, significant_means=None,
     interaction_scores=None, population_coverage=None, separator="|",
-    expression_threshold=None, provenance=None,
+    expression_threshold=None, provenance=None, interaction_catalog=None,
+    components=None, expression=None, population_pairs=None, min_cells=1,
+    donor_id=None, pool_id=None,
 ):
     """Import one externally generated CellPhoneDB run into an inspectable result.
 
@@ -237,6 +249,24 @@ def cellphonedb_results(
         Unlisted types have unknown coverage. Extra absent types remain in this
         table without invented interaction rows. Finite estimates for a declared
         absent/unmeasured type are rejected as conflicting evidence.
+    interaction_catalog : pandas.DataFrame or path, optional
+        Complete requested database interaction metadata keyed by id_cp_interaction.
+        Original native tables survive in input_tables. Missing native annotations
+        are enriched only by this stable ID; conflicts fail. Catalog-only rows
+        have unavailable scores. Supply the exact database hash in provenance.
+    components, expression : pandas.DataFrame or path, optional
+        Complete partner/gene membership and per-run cell_type/gene expression
+        (mean_expression, fraction_expressing). Both must be supplied together.
+        Optional source/sample/condition/donor/pool columns must match this run.
+        No missing component measurement is filled with zero.
+    population_pairs : pandas.DataFrame, optional
+        Explicit unique ordered cell_type_a/cell_type_b pairs. Together with the
+        catalog, these define the planned universe, including unavailable rows.
+    min_cells : int
+        Positive population coverage threshold for component-screened estimates.
+    donor_id, pool_id : str, optional
+        Biological individual and processing pool, independently of sample_id
+        (the specimen or condition-specific aliquot) and sender/receiver roles.
     separator : str
         Literal cell-type-pair separator. Cell-type labels cannot contain it.
     expression_threshold : float, optional
@@ -296,7 +326,7 @@ def cellphonedb_results(
             continue
         raw_tables[name], receipts[name] = _read_table(value, name)
         table, pair_columns, meta_columns = _prepare_table(
-            raw_tables[name], name, separator, require_identity=name == "means")
+            raw_tables[name], name, separator, require_identity=("catalog" if interaction_catalog is not None else True) if name == "means" else False)
         if name == "means":
             pairs, ids = pair_columns, table.index
             metadata = table[meta_columns].copy(deep=True)
@@ -325,10 +355,21 @@ def cellphonedb_results(
     if coverage_raw is not None:
         raw_tables["population_coverage"] = coverage_raw
         receipts["population_coverage"] = coverage_receipt
+    from ._cellphonedb_coverage import complete_catalog, component_coverage, normalize_roles
+    for identity, value in (("donor_id", donor_id), ("pool_id", pool_id)):
+        if value is not None:
+            _label(value, identity)
+        if identity in coverage and not all(_same(x, value) for x in coverage[identity]):
+            raise ValueError(f"population_coverage contains conflicting {identity} values.")
+    metadata, pairs, tables = complete_catalog(
+        metadata, pairs, tables, interaction_catalog, population_pairs, coverage,
+        separator, raw_tables, receipts)
+    ids = metadata.index
     n_rows = len(ids)
     # Row-major order follows the original means table and its pair columns.
     long = metadata.loc[metadata.index.repeat(len(pairs))].reset_index(drop=True)
     long["source_id"], long["sample_id"], long["condition"] = source_id, sample_id, condition
+    long["donor_id"], long["pool_id"] = donor_id, pool_id
     long["method"], long["method_version"] = method, method_version
     long["database_version"], long["normalization"] = database_version, normalization
     long["cell_type_pair"] = np.tile(pairs, n_rows)
@@ -363,10 +404,14 @@ def cellphonedb_results(
                                           default="observed")
     long["molecular_coverage_status"] = "not_assessed"
     long["mean_status"] = np.where(long["mean"].isna(), "unavailable", "reported")
+    component_table = component_coverage(long, coverage, components, expression,
+        source_id, sample_id, condition, donor_id, pool_id, min_cells,
+        expression_threshold, raw_tables, receipts)
+    normalize_roles(long)
     report = {
         "source_id": source_id, "sample_id": sample_id, "condition": condition,
         "method": method, "method_version": method_version, "database_version": database_version,
-        "normalization": normalization, "separator": separator,
+        "normalization": normalization, "separator": separator, "donor_id": donor_id, "pool_id": pool_id,
         "expression_threshold": expression_threshold, "input_files": receipts,
         "biological_sample_resolved": sample_id is not None,
         "condition_test_performed": False,
@@ -375,6 +420,10 @@ def cellphonedb_results(
         "score_semantics": "upstream within-run scaled expression product; not calibrated between runs",
         "subunit_coverage": "not_assessed; requires explicit component identities and measured expression",
     }
+    report["direction_policy"] = "Explicit Ligand-Receptor: A ligand/sender, B receptor/receiver. Unequal receptor flags only when directionality is absent; other categories unresolved. Database annotations are not measured signaling."
+    if components is not None:
+        report["subunit_coverage"] = "explicit complete membership and per-population expression; all required subunits fraction > threshold"
+        report["min_cells"] = int(min_cells)
     if provenance is not None:
         if not isinstance(provenance, Mapping):
             raise TypeError("provenance must be a finite JSON-compatible mapping.")
@@ -388,4 +437,4 @@ def cellphonedb_results(
     long.attrs["provenance"] = deepcopy(report)
     long.attrs["cellphonedb_schema_version"] = 1
     return {"schema_version": 1, "interactions": long, "population_coverage": coverage,
-            "provenance": report, "input_tables": raw_tables}
+            "provenance": report, "input_tables": raw_tables, "components": component_table}

@@ -377,3 +377,25 @@ def test_empty_interaction_table_keeps_schema_and_records_all_unobserved_samples
     assert out.empty
     assert {"geometry_effect", "program_value", "mean", "pvalue"} <= set(out.columns)
     assert len(out.attrs["audit"]["samples_without_interactions"]) == 3
+
+
+def test_reconciliation_rejects_cross_donor_and_molecular_role_swaps():
+    inputs = _tables()
+    inputs["interactions"]["donor_id"] = ["s0", "s2", "s2"]
+    with pytest.raises(ValueError, match="donor_id"):
+        communication_evidence(**inputs)
+    inputs = _tables()
+    inputs["interactions"]["ligand_partner"] = "complex:R"
+    with pytest.raises(ValueError, match="ligand_partner"):
+        communication_evidence(**inputs)
+
+
+def test_receiver_program_is_not_taken_from_sender_or_other_condition():
+    inputs = _tables()
+    inputs["programs"]["state"] = "Myeloid"
+    result = communication_evidence(**inputs)
+    assert result.program_value.isna().all()
+    assert result.program_join_status.eq("program_unavailable").all()
+    inputs["programs"].loc[0, "condition"] = "treated"
+    with pytest.raises(ValueError, match="condition"):
+        communication_evidence(**inputs)

@@ -7,6 +7,7 @@ Current-checkout reference: [unreleased plotting additions](../../CHANGELOG.md) 
 Signatures and docstrings match the public exports. I/O tables record a small synthetic probe; keys present before and after are not necessarily modified. [How this reference is generated](../contracts/README.md).
 **Reports and tables.** Retrieve analysis tables and combine available evidence into a state-level report.
 
+- [`cellphonedb`](#scgeogetcellphonedb)
 - [`cellphonedb_results`](#scgeogetcellphonedb_results)
 - [`communication_evidence`](#scgeogetcommunication_evidence)
 - [`get_available_tables`](#scgeogetget_available_tables)
@@ -19,6 +20,58 @@ Signatures and docstrings match the public exports. I/O tables record a small sy
 - [`sample_centers`](#scgeogetsample_centers)
 - [`state_report`](#scgeogetstate_report)
 - [`table`](#scgeogettable)
+
+### `scgeo.get.cellphonedb`
+
+Adapt the original coverage API to :func:`cellphonedb_results`.
+
+```text
+scgeo.get.cellphonedb(
+    means,
+    *,
+    catalog,
+    components,
+    populations,
+    expression,
+    context,
+    provenance,
+    pvalues=None,
+    pairs=None,
+    min_cells=20,
+    expression_threshold=0.1,
+    separator='|',
+)
+```
+
+[View implementation](../../scgeo/get/_cellphonedb_compat.py)
+
+
+<details>
+<summary>Parameters, returns and usage notes</summary>
+
+```text
+Adapt the original coverage API to :func:`cellphonedb_results`.
+
+This wrapper performs no independent score parsing or direction resolution.
+``context.dataset_id`` maps to ``source_id``; sample_id is a specimen or
+condition-specific aliquot. Optional explicit donor_id identifies the
+biological individual; biological_unit is retained as supplied metadata.
+method1/2/3 map to analysis/statistical_analysis/degs_analysis. ``catalog``,
+``populations`` and ``pairs`` map to interaction_catalog, population_coverage
+and population_pairs. Components and expression pass to the canonical
+coverage screen, with a strict fraction > expression_threshold rule.
+
+Returns the canonical result plus legacy populations/metadata keys and
+interaction aliases: dataset_id=source_id, pair=cell_type_pair,
+cpdb_mean=mean, specificity_pvalue=pvalue, direction=direction_status.
+The canonical mean is always the raw upstream value; estimate is the
+coverage-screened value. Native tables survive in input_tables. Explicit
+v5 Ligand-Receptor direction takes precedence over receptor flags, correcting
+the earlier flags-only policy. Equal/opposing flags no longer exclude or
+reverse these database-directed candidates. This is not measured signaling.
+```
+
+</details>
 
 ### `scgeo.get.cellphonedb_results`
 
@@ -42,6 +95,13 @@ scgeo.get.cellphonedb_results(
     separator='|',
     expression_threshold=None,
     provenance=None,
+    interaction_catalog=None,
+    components=None,
+    expression=None,
+    population_pairs=None,
+    min_cells=1,
+    donor_id=None,
+    pool_id=None,
 )
 ```
 
@@ -82,6 +142,24 @@ population_coverage : pandas.DataFrame or path, optional
     Unlisted types have unknown coverage. Extra absent types remain in this
     table without invented interaction rows. Finite estimates for a declared
     absent/unmeasured type are rejected as conflicting evidence.
+interaction_catalog : pandas.DataFrame or path, optional
+    Complete requested database interaction metadata keyed by id_cp_interaction.
+    Original native tables survive in input_tables. Missing native annotations
+    are enriched only by this stable ID; conflicts fail. Catalog-only rows
+    have unavailable scores. Supply the exact database hash in provenance.
+components, expression : pandas.DataFrame or path, optional
+    Complete partner/gene membership and per-run cell_type/gene expression
+    (mean_expression, fraction_expressing). Both must be supplied together.
+    Optional source/sample/condition/donor/pool columns must match this run.
+    No missing component measurement is filled with zero.
+population_pairs : pandas.DataFrame, optional
+    Explicit unique ordered cell_type_a/cell_type_b pairs. Together with the
+    catalog, these define the planned universe, including unavailable rows.
+min_cells : int
+    Positive population coverage threshold for component-screened estimates.
+donor_id, pool_id : str, optional
+    Biological individual and processing pool, independently of sample_id
+    (the specimen or condition-specific aliquot) and sender/receiver roles.
 separator : str
     Literal cell-type-pair separator. Cell-type labels cannot contain it.
 expression_threshold : float, optional

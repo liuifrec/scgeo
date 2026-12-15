@@ -223,6 +223,20 @@ def communication_evidence(
         )
         if wrong.fillna(False).any():
             raise ValueError("Direction status conflicts with original A/B partner identities.")
+        if "directionality" in raw:
+            explicit = raw["directionality"].notna() & raw["directionality"].ne("")
+            forward_annotation = raw["directionality"].eq("Ligand-Receptor")
+            if ((explicit & forward_annotation & direction.ne("a_to_b"))
+                    | (explicit & ~forward_annotation & direction.ne("unresolved"))).any():
+                raise ValueError("Direction status conflicts with explicit database directionality.")
+        for role, partner, a, b in (("sender_partner", "ligand_partner", "partner_a", "partner_b"),
+                                    ("receiver_partner", "receptor_partner", "partner_b", "partner_a")):
+            if a not in raw or b not in raw:
+                continue
+            expected = raw[a].where(direction.eq("a_to_b"), raw[b]).where(resolved)
+            for column in (role, partner):
+                if column in raw and not raw[column].fillna("").eq(expected.fillna("")).all():
+                    raise ValueError(f"{column} conflicts with molecular direction and original partners.")
 
     sample_identity = roster[_SAMPLE].drop_duplicates()
     _unique(sample_identity, ["source_id", "sample_id"], "sample_contrasts condition mapping")
@@ -239,6 +253,13 @@ def communication_evidence(
         raise ValueError("sample_contrasts contains a condition outside its declared contrast.")
     _known(raw, _SAMPLE, sample_identity, "interactions", "sample_contrasts")
     _known(activity, _SAMPLE, sample_identity, "programs", "sample_contrasts")
+    # Biological identity is independent of sender/receiver direction. A known
+    # identity cannot migrate to another aliquot during a sample-level join.
+    for name, frame in (("interactions", raw), ("programs", activity)):
+        for identity in ("donor_id", "pool_id"):
+            if identity in frame and identity in roster:
+                known = frame.loc[frame[identity].notna()]
+                _known(known, _SAMPLE + [identity], roster, name + " " + identity, "sample_contrasts")
     _known(effects, _CONTRAST, contrast_definition, "state_effects", "sample_contrasts")
     _known(priors, _CONTRAST, contrast_definition, "links", "sample_contrasts")
     supplied_groups = {"group0", "group1"} & set(effects.columns)

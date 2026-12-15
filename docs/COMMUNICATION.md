@@ -195,3 +195,78 @@ the same RNA are shared evidence. Public-reference signals remain reference
 hypotheses for independent specimens; inferred gene activity or transferred
 expression is not measured RNA. Candidate molecular compatibility establishes
 neither signaling activity nor causality.
+
+## Reconciled importer and explicit roles
+
+`get.cellphonedb_results` is the canonical parser. `get.cellphonedb` is the
+compatibility adapter for the earlier explicit-coverage interface; it delegates
+all score parsing, alignment, catalog completion, direction and coverage to that
+parser. `get.communication_evidence` remains a read-only **sample-level** join.
+Contrast summaries must use a separately validated application-level join, after
+sample/donor summaries have been computed once, before expansion over programs.
+
+| Earlier `get.cellphonedb` field/argument | Canonical field/argument |
+|---|---|
+| `context.dataset_id` | `source_id` |
+| `context.sample_id`, `condition` | `sample_id`, `condition` |
+| explicit `context.donor_id`, `pool_id` | `donor_id`, `pool_id` |
+| `context.biological_unit` | retained supplied metadata, never inferred as a sender |
+| `catalog`, `populations`, `pairs` | `interaction_catalog`, `population_coverage`, `population_pairs` |
+| `components`, `expression` | same explicit complete membership and measurements |
+| `method1`, `method2`, `method3` | `analysis`, `statistical_analysis`, `degs_analysis` |
+| `cpdb_mean`, `specificity_pvalue`, `pair`, `direction` | `mean`, `pvalue`, `cell_type_pair`, `direction_status` |
+| `estimate` | coverage-screened upstream mean; unavailable stays NA |
+| result `metadata`, `populations` | compatibility views of `provenance`, `population_coverage` |
+
+The canonical dictionary also retains original `input_tables`, component support
+and the normalized `interactions` table. Means, p-values, significant means and
+interaction scores remain separate. Optional catalog completion adds planned
+unavailable rows, never zero scores. DataFrame receipts include a CSV-encoded
+SHA-256; file receipts hash original bytes. All inputs are copied. CellPhoneDB
+remains optional and is never executed by these APIs.
+
+`source_id` qualifies the dataset; `sample_id` identifies one specimen or one
+condition-specific aliquot; `donor_id` identifies the biological individual.
+A biological donor may supply both communicating populations. For paired designs,
+use different sample IDs for the two aliquots and repeat the biological donor ID.
+Keep processing `pool_id` separate. The same source/sample cannot change condition
+or biological donor in an evidence join.
+
+For an explicit v5 `Ligand-Receptor` annotation, partner A is the ligand and its
+population is the **sender**; partner B is the receptor and its population is the
+**receiver**, irrespective of general receptor flags. Native fields are retained;
+missing annotations can be enriched by stable interaction ID from the exact
+pinned `interaction_catalog`. Record that database's SHA-256. `directionality_source`
+distinguishes native versus catalog metadata. Only absent directionality permits
+the documented unequal-receptor-flag legacy fallback. Explicit unsupported
+categories remain unresolved, with unavailable normalized roles. This corrects
+the earlier local flags-only behavior; old direction-dependent results require
+new versioned downstream execution, not relabeling old artifacts.
+
+`ligand_partner`/`receptor_partner` are explicit molecular names;
+`sender_partner`/`receiver_partner` remain equivalent compatibility fields.
+`sender`/`receiver` are population names, and raw `partner_a`, `partner_b`,
+`cell_type_a`, `cell_type_b` remain intact. Complex names are never split to infer
+membership. Required components are supplied separately. `sender_n_cells`,
+`receiver_n_cells`, their population statuses, and ligand/receptor subunit counts,
+detection fractions and exclusion statuses are separate. Receptor expression in
+a sender cannot support an unmeasured receptor in the receiver. Eligibility
+requires the declared population count threshold, every required component's
+finite expression and detection fraction strictly above the upstream threshold,
+a returned upstream mean and resolved direction. Unknown population coverage,
+unmeasured expression, absent populations and observed zeros remain distinct.
+
+An ordered sender A → receiver B row is distinct from B → A. No reverse row is
+invented. Explicit same-population pairs carry `population_pair_type='same-population'`;
+this does not establish autocrine signaling in individual cells. These are
+ligand-expressing senders: secretion/contact annotations remain database metadata.
+Receiver programs and geometry join on receiver identity, never on sender identity.
+A receptor-to-TF prior is database evidence, not measured TF activity or signaling.
+Specificity p-values remain cell-label permutation results, not donor-condition tests.
+
+The two public examples are kept separately in the companion repository:
+[GSE211713](https://github.com/liuifrec/scgeo-notebooks/tree/feature/regulatory-communication-20261215/notebooks/applications/regulatory_communication)
+uses independent mice and strict orthology; GSE96583 uses condition-specific
+aliquots and paired biological donors. Local reconciliation artifacts and source
+commits must be reviewed before publication; an unpublished commit is not an
+installable GitHub pin and has not passed remote CI.
