@@ -10,8 +10,12 @@ from ._sample_centers import sample_centers
 from ._input_contract import input_contract
 from ._state_report import state_report
 from ._table import table
+from ._cellphonedb import cellphonedb_results
+from ._communication_evidence import communication_evidence
 
 __all__ = [
+    "cellphonedb_results",
+    "communication_evidence",
     "table",
     "state_report",
     "sample_centers",

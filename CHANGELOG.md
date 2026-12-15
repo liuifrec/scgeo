@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — regulatory and communication application
+
+- Add `get.cellphonedb_results` for provenance-preserving import of externally generated CellPhoneDB tables, explicit partner direction, population coverage, and missingness. CellPhoneDB remains an optional upstream tool.
+- Add `get.communication_evidence` for validated sample/contrast/state/program joins with explicit link evidence and stable interaction identities. No statistics, combined scores, or pathway mechanisms are inferred by the join.
+- Document raw specificity statistics, donor-level contrasts, required complex-subunit checks and the separate companion public application. Existing geometry estimators remain unchanged.
+
 ## 0.2.1 — tagged visualization patch
 
 - Add an adaptive response compass that omits wholly unavailable alignment or sample-abundance panels, retains the original sources, and allocates physical space for long labels and legends. Fixed summary retains five axes and caller-owned axes retain their positions.

@@ -61,3 +61,7 @@ descriptive unless the design supplies a valid biological-sample analysis.
 
 See [Result interpretation](RESULT_INTERPRETATION.md) for recommended reporting
 language.
+
+## Regulatory and communication evidence
+
+`get.cellphonedb_results` imports upstream candidate interactions; `get.communication_evidence` joins them to explicit sample contrasts, state effects and receiver programs. Molecular geometry, supplied regulatory evidence and communication remain separate objects. Shared RNA or annotation inputs do not establish independent validation. See [Communication](COMMUNICATION.md) for identities, missingness, complex-subunit requirements and statistical meanings.
