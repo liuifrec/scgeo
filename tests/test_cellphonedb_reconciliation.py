@@ -66,3 +66,17 @@ def test_sided_coverage_uses_correct_population_and_keeps_missing_distinct():
     measured["sample_id"] = "D::donor2::ctrl"
     with pytest.raises(ValueError, match="sample_id"):
         parse(table, components=members, expression=measured, population_coverage=coverage, expression_threshold=.1)
+
+
+def test_file_side_annotations_do_not_turn_false_into_truthy_strings(tmp_path):
+    table = pd.DataFrame(dict(id_cp_interaction=["I"], interacting_pair=["L_R"],
+        partner_a=["simple:L"], partner_b=["simple:R"], directionality=["Ligand-Receptor"],
+        secreted_a=[False], secreted_b=[False], transmembrane_a=[True], transmembrane_b=[True],
+        **{"S|R": [1.]}))
+    path = tmp_path / "native.tsv"
+    table.to_csv(path, sep="\t", index=False)
+    result = parse(path)
+    row = result["interactions"].iloc[0]
+    assert row.ligand_secreted is False and row.receptor_secreted is False
+    assert row.ligand_transmembrane is True and row.receptor_transmembrane is True
+    assert result["input_tables"]["means"].secreted_a.iloc[0] == "False"

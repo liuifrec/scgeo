@@ -98,4 +98,7 @@ def cellphonedb(means, *, catalog, components, populations, expression, context,
         "min_cells": min_cells, "expression_threshold": expression_threshold, "separator": separator,
         "pvalue_meaning": "cell_label_permutation_specificity" if pvalues is not None else "not_supplied",
         "canonical_provenance": result["provenance"]}
+    # The adapter adds original file receipts after canonical normalization.
+    # Keep table-level provenance identical to the returned canonical report.
+    frame.attrs["provenance"] = deepcopy(result["provenance"])
     return result

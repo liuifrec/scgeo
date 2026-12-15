@@ -154,6 +154,16 @@ def test_context_cannot_overwrite_scores(inputs):
         sg.get.cellphonedb(**inputs)
 
 
+def test_original_file_receipts_agree_with_table_provenance(inputs, tmp_path):
+    for name in ("populations", "expression"):
+        path = tmp_path / (name + ".tsv")
+        inputs[name].to_csv(path, sep="\t", index=False)
+        inputs[name] = path
+    result = sg.get.cellphonedb(**inputs)
+    assert result["interactions"].attrs["provenance"] == result["provenance"]
+    assert result["provenance"]["input_files"]["expression"]["kind"] == "file"
+
+
 def test_pvalue_partner_identity_is_checked(inputs):
     inputs["provenance"]["method"] = "method2"
     inputs["pvalues"] = inputs["means"].copy()

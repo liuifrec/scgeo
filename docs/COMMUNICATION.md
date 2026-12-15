@@ -13,7 +13,7 @@ actual expression matrix, ordered features, transformation, and verified affine
 map used by `explain_shift`. A display embedding alone does not supply that map.
 
 The companion application is being developed on the
-[`feature/regulatory-communication-20261215` branch](https://github.com/liuifrec/scgeo-notebooks/tree/feature/regulatory-communication-20261215/notebooks/applications/regulatory_communication).
+[`feature/regulatory-communication-20261215` branch](https://github.com/liuifrec/scgeo-notebooks/tree/48a05f4ec53ea2998c6d5501d448c88e710d93a8/notebooks/applications/regulatory_communication).
 Its [planned main-branch location](https://github.com/liuifrec/scgeo-notebooks/tree/main/notebooks/applications/regulatory_communication)
 becomes available after the companion change is merged. This API guide makes no
 claim that a public biological analysis has been executed or validated.
@@ -265,7 +265,7 @@ A receptor-to-TF prior is database evidence, not measured TF activity or signali
 Specificity p-values remain cell-label permutation results, not donor-condition tests.
 
 The two public examples are kept separately in the companion repository:
-[GSE211713](https://github.com/liuifrec/scgeo-notebooks/tree/feature/regulatory-communication-20261215/notebooks/applications/regulatory_communication)
+[GSE211713](https://github.com/liuifrec/scgeo-notebooks/tree/48a05f4ec53ea2998c6d5501d448c88e710d93a8/notebooks/applications/regulatory_communication)
 uses independent mice and strict orthology; GSE96583 uses condition-specific
 aliquots and paired biological donors. Local reconciliation artifacts and source
 commits must be reviewed before publication; an unpublished commit is not an

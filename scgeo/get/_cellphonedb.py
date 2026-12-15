@@ -13,7 +13,8 @@ import pandas as pd
 
 
 _IDENTITY = ("id_cp_interaction", "interacting_pair", "partner_a", "partner_b")
-_BOOL_COLUMNS = {"receptor_a", "receptor_b", "secreted", "is_integrin", "isIntegrin"}
+_BOOL_COLUMNS = {"receptor_a", "receptor_b", "secreted", "is_integrin", "isIntegrin",
+                 "secreted_a", "secreted_b", "transmembrane_a", "transmembrane_b", "is_ppi"}
 _SCORES = {"means": "mean", "pvalues": "pvalue", "significant_means": "significant_mean",
            "interaction_scores": "interaction_score"}
 _ADDED_COLUMNS = {
