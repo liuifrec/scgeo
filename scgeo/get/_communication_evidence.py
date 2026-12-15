@@ -32,8 +32,12 @@ def _text(frame, columns, name, nullable=()):
         if col not in nullable and values.isna().any():
             raise ValueError(f"{name}.{col} contains missing identifiers or provenance.")
         present = values[values.notna()]
-        if not present.map(lambda x: isinstance(x, str) and bool(x.strip())).all():
+        if not all(isinstance(value, str) and bool(value.strip()) for value in present):
             raise ValueError(f"{name}.{col} must contain nonempty strings.")
+        # Compare label values across tables, not potentially different
+        # categorical vocabularies. Only the private input copy is changed.
+        if isinstance(values.dtype, pd.CategoricalDtype):
+            frame[col] = values.astype(object)
 
 
 def _unique(frame, keys, name):

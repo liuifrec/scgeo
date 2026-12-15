@@ -81,6 +81,26 @@ def test_inputs_and_provenance_are_not_mutated():
     assert inputs["interactions"].attrs["provenance"]["database"]["version"] == "5.0.0"
 
 
+def test_categorical_anndata_roster_state_and_program_keys_join_without_extra_rows():
+    inputs = _tables()
+    expected = communication_evidence(**inputs)
+    # AnnData H5AD roundtrips commonly turn string columns into categoricals.
+    # Unused categories must neither break validation nor fabricate observations.
+    for frame in inputs.values():
+        for column in frame:
+            present = frame[column].dropna()
+            if len(present) and all(isinstance(value, str) for value in present):
+                frame[column] = pd.Categorical(frame[column]).add_categories(["unused_category"])
+    actual = communication_evidence(**inputs)
+    assert len(actual) == len(expected) == 3
+    columns = ["source_id", "sample_id", "condition", "receiver", "program",
+               "link_status", "program_join_status", "geometry_join_status"]
+    pd.testing.assert_frame_equal(actual[columns].astype(object), expected[columns].astype(object))
+    numeric = ["mean", "pvalue", "program_value", "geometry_effect"]
+    pd.testing.assert_frame_equal(actual[numeric], expected[numeric])
+    assert actual.attrs["audit"]["samples_without_interactions"] == []
+
+
 def test_multiple_actual_importer_outputs_join_with_provenance_columns():
     inputs = _tables()
     wide = pd.DataFrame({

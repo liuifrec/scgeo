@@ -60,6 +60,20 @@ def test_direction_preserves_partner_assignment_and_ambiguity(means, context):
     assert set(result["interactions"]["normalization"]) == {context["normalization"]}
 
 
+def test_categorical_input_metadata_preserves_identity_direction_and_missingness(means, context):
+    expected = cellphonedb_results(means, **context)["interactions"]
+    categorical = means.copy()
+    for column in ("id_cp_interaction", "interacting_pair", "partner_a", "partner_b",
+                   "gene_a", "gene_b", "directionality", "annotation_strategy"):
+        categorical[column] = pd.Categorical(categorical[column]).add_categories(["unused_category"])
+    actual = cellphonedb_results(categorical, **context)["interactions"]
+    assert len(actual) == len(expected)
+    columns = ["id_cp_interaction", "cell_type_a", "cell_type_b", "sender", "receiver",
+               "direction_status", "direction_basis"]
+    pd.testing.assert_frame_equal(actual[columns].astype(object), expected[columns].astype(object))
+    pd.testing.assert_series_equal(actual["mean"], expected["mean"])
+
+
 def test_id_and_pair_alignment_do_not_depend_on_order(means, context):
     pvalues = means.copy(deep=True)
     pvalues["Sender|Receiver"] = [0.01, 1.0, np.nan]
