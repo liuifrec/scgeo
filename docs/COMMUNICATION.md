@@ -27,7 +27,9 @@ sg.get.cellphonedb_results(
     means, *, source_id, sample_id, condition, method, method_version,
     database_version, normalization, pvalues=None, significant_means=None,
     interaction_scores=None, population_coverage=None, separator="|",
-    expression_threshold=None, provenance=None,
+    expression_threshold=None, provenance=None, interaction_catalog=None,
+    components=None, expression=None, population_pairs=None, min_cells=1,
+    donor_id=None, pool_id=None,
 )
 ```
 
@@ -69,8 +71,8 @@ Supported methods are `analysis` (`simple_analysis` is an alias),
 statistical method. Use `sample_id=None` for a genuinely pooled or unidentified
 input; that import remains descriptive and cannot enter the sample-aware join.
 
-The result contains `interactions`, `population_coverage`, `provenance`,
-`input_tables`, and `schema_version`. The long table retains original metadata,
+The result contains `interactions`, `population_coverage`, `components`,
+`provenance`, `input_tables`, and `schema_version`. The long table retains original metadata,
 method/version/database/normalization, sample context, original A/B identities,
 resolved sender/receiver when available, and the four distinct numeric columns
 `mean`, `pvalue`, `significant_mean`, and `interaction_score`. Keep the full
@@ -110,9 +112,12 @@ or unmeasured population raises an error. Measured numerical zeros remain zeros;
 unavailable estimates remain missing. Extra absent populations stay in the
 coverage table without fabricated interaction rows.
 
-The importer leaves `molecular_coverage_status="not_assessed"`. An application
-must retain the database's required component identities and calculate measured
-RNA support for each ligand/receptor subunit in each eligible sample/population.
+Without explicit `components` and `expression`, the importer leaves
+`molecular_coverage_status="not_assessed"`. Supplying both enables the declared
+component coverage screen, with separate ligand/sender and receptor/receiver
+support and a coverage-screened `estimate`; the raw `mean` remains unchanged.
+An application must retain the database's complete required component identities
+and supply measured RNA support for each subunit in each sample/population.
 Do not derive complete subunit coverage from a finite CPDB mean or relabel an
 aggregate complex minimum as an individual gene measurement. Record minimum cell
 counts, gene detection rules, identifier mapping, and any species conversion.
@@ -204,6 +209,22 @@ all score parsing, alignment, catalog completion, direction and coverage to that
 parser. `get.communication_evidence` remains a read-only **sample-level** join.
 Contrast summaries must use a separately validated application-level join, after
 sample/donor summaries have been computed once, before expansion over programs.
+
+The earlier public signature is retained:
+
+```text
+sg.get.cellphonedb(
+    means, *, catalog, components, populations, expression, context,
+    provenance, pvalues=None, pairs=None, min_cells=20,
+    expression_threshold=0.1, separator="|",
+)
+```
+
+The canonical defaults remain descriptive (`min_cells=1`, no molecular screen
+unless explicitly supplied); the adapter retains its earlier coverage defaults.
+Choose thresholds explicitly when comparing applications. The adapter accepts
+the original p-value argument; callers needing significant means or interaction
+scores use the canonical API with its separate arguments and return columns.
 
 | Earlier `get.cellphonedb` field/argument | Canonical field/argument |
 |---|---|
