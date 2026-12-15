@@ -21,6 +21,11 @@ def _table(value, name, required):
     if missing:
         raise ValueError(f"{name} is missing columns: {missing}.")
     frame = value.copy(deep=True)
+    # Molecular-role columns participate in where/fillna comparisons too, not
+    # only join keys. Compare observed label values, never category vocabularies.
+    for column in frame:
+        if isinstance(frame[column].dtype, pd.CategoricalDtype):
+            frame[column] = frame[column].astype(object)
     # pandas may compare attrs during a merge. Provenance is retained separately.
     frame.attrs = {}
     return frame

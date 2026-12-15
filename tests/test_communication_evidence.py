@@ -101,6 +101,33 @@ def test_categorical_anndata_roster_state_and_program_keys_join_without_extra_ro
     assert actual.attrs["audit"]["samples_without_interactions"] == []
 
 
+def test_categorical_molecular_roles_with_reverse_and_unresolved_rows():
+    inputs = _tables()
+    raw = inputs["interactions"]
+    raw.loc[1, ["id_cp_interaction", "direction_status", "sender", "receiver"]] = [
+        "CPI-2", "b_to_a", "Fibroblast", "Myeloid"]
+    raw.loc[2, ["id_cp_interaction", "direction_status", "sender", "receiver"]] = [
+        "CPI-3", "unresolved", None, None]
+    raw["sender_partner"] = ["simple:L", "complex:R", None]
+    raw["receiver_partner"] = ["complex:R", "simple:L", None]
+    raw["ligand_partner"] = raw.sender_partner
+    raw["receptor_partner"] = raw.receiver_partner
+    expected = communication_evidence(**inputs)
+    for frame in inputs.values():
+        for column in frame:
+            known = frame[column].dropna()
+            if len(known) and known.map(lambda value: isinstance(value, str)).all():
+                frame[column] = pd.Categorical(frame[column]).add_categories(["unused_" + column])
+    original = copy.deepcopy(inputs)
+    actual = communication_evidence(**inputs)
+    pd.testing.assert_frame_equal(actual.astype(object), expected.astype(object))
+    assert actual.loc[1, "receiver"] == "Myeloid"
+    assert actual.loc[1, "program_join_status"] == "not_linked"
+    assert pd.isna(actual.loc[2, "ligand_partner"])
+    for key in inputs:
+        pd.testing.assert_frame_equal(inputs[key], original[key])
+
+
 def test_multiple_actual_importer_outputs_join_with_provenance_columns():
     inputs = _tables()
     wide = pd.DataFrame({

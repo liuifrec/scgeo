@@ -4694,7 +4694,9 @@ expression_threshold : float, optional
 provenance : mapping, optional
     Additional finite JSON-compatible metadata, e.g. database/input hashes,
     species, input expression layer, upstream parameters or donor_id.
-    Cannot replace the explicit provenance fields.
+    Legacy donor_id/pool_id are accepted if matching explicit arguments,
+    or used when those arguments are absent. Conflicts are rejected before
+    coverage validation. Other explicit provenance fields cannot be replaced.
 
 Returns
 -------

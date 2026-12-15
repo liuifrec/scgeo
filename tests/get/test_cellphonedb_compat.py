@@ -42,6 +42,11 @@ def test_orientation_subunits_and_read_only(inputs):
     inputs["means"]["interacting_pair"] = ["L_R", "R_L"]
     original = deepcopy(inputs)
     result = sg.get.cellphonedb(**inputs)
+    metadata = result["metadata"]
+    assert metadata["source_sha256"]["catalog"] == metadata["source_sha256"]["interaction_catalog"]
+    assert metadata["source_sha256"]["pairs"] == metadata["source_sha256"]["population_pairs"]
+    assert metadata["estimate_meaning"] == "upstream_mean_when_all_explicit_coverage_requirements_pass"
+    assert len(metadata["limitations"]) == 3
     r = row(result)
     assert r.estimate == 2 and r.required_subunits_b == 2 and r.status == "available"
     assert r.interacting_pair == "L_R"
@@ -94,6 +99,32 @@ def test_cpdb_detection_threshold_is_strict(inputs):
     inputs["expression"].loc[5, "fraction_expressing"] = .1
     r = row(sg.get.cellphonedb(**inputs))
     assert "below_expression_threshold" in r.status and pd.isna(r.estimate)
+
+
+@pytest.mark.parametrize("explicit_pairs", [False, True])
+def test_empty_native_means_can_complete_explicit_legacy_universe(inputs, explicit_pairs):
+    inputs["means"] = inputs["means"].iloc[:0].drop(columns=["S|R", "R|S"])
+    if explicit_pairs:
+        inputs["pairs"] = pd.DataFrame({"cell_type_a": ["S"], "cell_type_b": ["R"]})
+    result = sg.get.cellphonedb(**inputs)
+    out = result["interactions"]
+    assert len(out) == (3 if explicit_pairs else 27) and set(out.id_cp_interaction) == {"I1", "I2", "I3"}
+    assert out.cpdb_mean.isna().all() and out.estimate.isna().all()
+    assert out.status.str.contains("upstream_unavailable").all()
+    pd.testing.assert_frame_equal(result["input_tables"]["means"], inputs["means"])
+
+
+@pytest.mark.parametrize("identity", ["donor_id", "pool_id"])
+def test_legacy_context_and_provenance_identities_agree_or_fail(inputs, identity):
+    value = "D::donor1" if identity == "donor_id" else inputs["context"][identity]
+    inputs["context"][identity] = value
+    inputs["provenance"][identity] = value
+    result = sg.get.cellphonedb(**inputs)
+    assert result["interactions"][identity].eq(value).all()
+    assert result["metadata"]["provenance"][identity] == value
+    inputs["provenance"][identity] = "D::conflicting"
+    with pytest.raises(ValueError, match=identity):
+        sg.get.cellphonedb(**inputs)
 
 
 @pytest.mark.parametrize("mutation,match", [

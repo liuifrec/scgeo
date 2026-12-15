@@ -97,7 +97,15 @@ def cellphonedb(means, *, catalog, components, populations, expression, context,
         "source_sha256": {k: v["sha256"] for k, v in result["provenance"]["input_files"].items()},
         "min_cells": min_cells, "expression_threshold": expression_threshold, "separator": separator,
         "pvalue_meaning": "cell_label_permutation_specificity" if pvalues is not None else "not_supplied",
+        "estimate_meaning": "upstream_mean_when_all_explicit_coverage_requirements_pass",
+        "limitations": ["No biological-sample condition inference is performed.",
+                        "Complete required component membership must be supplied by the caller.",
+                        "Expression compatibility does not establish signaling or causality."],
         "canonical_provenance": result["provenance"]}
+    # Preserve original receipt names alongside canonical names.
+    for old, new in (("catalog", "interaction_catalog"), ("pairs", "population_pairs")):
+        if new in result["metadata"]["source_sha256"]:
+            result["metadata"]["source_sha256"][old] = result["metadata"]["source_sha256"][new]
     # The adapter adds original file receipts after canonical normalization.
     # Keep table-level provenance identical to the returned canonical report.
     frame.attrs["provenance"] = deepcopy(result["provenance"])

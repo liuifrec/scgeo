@@ -32,6 +32,9 @@ _ADDED_COLUMNS.update(f"{role}_{suffix}" for role in ("sender", "receiver", "lig
                       for suffix in ("n_cells", "population_status", "state_id", "n_required_subunits",
                                      "n_measured_subunits", "n_supported_subunits", "min_expression_fraction",
                                      "subunit_status", "secreted", "transmembrane"))
+_ADDED_COLUMNS.update(f"{name}_{side}" for side in ("a", "b") for name in (
+    "required_subunits", "measured_subunits", "supported_subunits", "min_fraction",
+    "state_id", "support_status"))
 
 
 def _is_missing(value):
@@ -81,6 +84,29 @@ def _read_table(value, name):
         _label(column, f"{name} column name")
     receipt.update(n_rows=len(table), n_columns=len(table.columns))
     return table, receipt
+
+
+def _provenance_identities(provenance, donor_id, pool_id):
+    """Resolve legacy identity assertions without changing caller provenance."""
+    if provenance is None:
+        extra = {}
+    else:
+        if not isinstance(provenance, Mapping):
+            raise TypeError("provenance must be a finite JSON-compatible mapping.")
+        try:
+            extra = json.loads(json.dumps(dict(provenance), allow_nan=False))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("provenance must be finite and JSON-compatible.") from exc
+    resolved = []
+    for name, explicit in (("donor_id", donor_id), ("pool_id", pool_id)):
+        legacy = extra.pop(name, None)
+        for value in (explicit, legacy):
+            if value is not None:
+                _label(value, name)
+        if explicit is not None and legacy is not None and explicit != legacy:
+            raise ValueError(f"provenance contains conflicting {name}.")
+        resolved.append(explicit if explicit is not None else legacy)
+    return resolved[0], resolved[1], extra
 
 
 def _boolean(value, name):
@@ -135,6 +161,11 @@ def _prepare_table(table, name, separator, *, require_identity, require_pairs=Tr
     if reserved:
         raise ValueError(f"{name} has reserved output column names: {sorted(reserved)}.")
     table = table.copy(deep=True)
+    # Native and catalog vocabularies can differ after an AnnData categorical
+    # roundtrip. Normalize only this working copy; raw input tables stay intact.
+    for column in table:
+        if isinstance(table[column].dtype, pd.CategoricalDtype):
+            table[column] = table[column].astype(object)
     for value in table["id_cp_interaction"]:
         _label(value, f"{name} id_cp_interaction")
     if table["id_cp_interaction"].duplicated().any():
@@ -276,7 +307,9 @@ def cellphonedb_results(
     provenance : mapping, optional
         Additional finite JSON-compatible metadata, e.g. database/input hashes,
         species, input expression layer, upstream parameters or donor_id.
-        Cannot replace the explicit provenance fields.
+        Legacy donor_id/pool_id are accepted if matching explicit arguments,
+        or used when those arguments are absent. Conflicts are rejected before
+        coverage validation. Other explicit provenance fields cannot be replaced.
 
     Returns
     -------
@@ -300,6 +333,7 @@ def cellphonedb_results(
     """
     if means is None:
         raise TypeError("means must be a pandas DataFrame or a local TSV/CSV path.")
+    donor_id, pool_id, extra = _provenance_identities(provenance, donor_id, pool_id)
     for name, value in (("source_id", source_id), ("condition", condition),
                         ("method_version", method_version), ("database_version", database_version),
                         ("normalization", normalization)):
@@ -326,8 +360,11 @@ def cellphonedb_results(
         if value is None:
             continue
         raw_tables[name], receipts[name] = _read_table(value, name)
+        empty_planned = (raw_tables[name].empty and interaction_catalog is not None
+                         and population_pairs is not None)
         table, pair_columns, meta_columns = _prepare_table(
-            raw_tables[name], name, separator, require_identity=("catalog" if interaction_catalog is not None else True) if name == "means" else False)
+            raw_tables[name], name, separator, require_identity=("catalog" if interaction_catalog is not None else True) if name == "means" else False,
+            require_pairs=not empty_planned)
         if name == "means":
             pairs, ids = pair_columns, table.index
             metadata = table[meta_columns].copy(deep=True)
@@ -356,6 +393,13 @@ def cellphonedb_results(
     if coverage_raw is not None:
         raw_tables["population_coverage"] = coverage_raw
         receipts["population_coverage"] = coverage_receipt
+    # Validate every native reported value before selecting a smaller pair
+    # roster. Selection must not hide contradictory upstream measurements.
+    unavailable = set(coverage.loc[coverage.measurement_status.isin(
+        ["absent", "unmeasured"]), "cell_type"])
+    unavailable_pairs = [pair for pair in pairs if unavailable.intersection(pair.split(separator))]
+    if unavailable_pairs and any(table[unavailable_pairs].notna().any().any() for table in tables.values()):
+        raise ValueError("Finite native interaction estimates conflict with declared absent or unmeasured populations.")
     from ._cellphonedb_coverage import complete_catalog, component_coverage, normalize_roles
     for identity, value in (("donor_id", donor_id), ("pool_id", pool_id)):
         if value is not None:
@@ -365,6 +409,8 @@ def cellphonedb_results(
     metadata, pairs, tables = complete_catalog(
         metadata, pairs, tables, interaction_catalog, population_pairs, coverage,
         separator, raw_tables, receipts)
+    if not any(separator in column for column in raw_tables["means"]) and metadata.empty:
+        raise ValueError("Empty native results without pair columns require a nonempty planned interaction catalog.")
     ids = metadata.index
     n_rows = len(ids)
     # Row-major order follows the original means table and its pair columns.
@@ -425,16 +471,9 @@ def cellphonedb_results(
     if components is not None:
         report["subunit_coverage"] = "explicit complete membership and per-population expression; all required subunits fraction > threshold"
         report["min_cells"] = int(min_cells)
-    if provenance is not None:
-        if not isinstance(provenance, Mapping):
-            raise TypeError("provenance must be a finite JSON-compatible mapping.")
-        try:
-            extra = json.loads(json.dumps(dict(provenance), allow_nan=False))
-        except (TypeError, ValueError) as exc:
-            raise ValueError("provenance must be finite and JSON-compatible.") from exc
-        if set(extra) & set(report):
-            raise ValueError("provenance cannot override explicit import context or interpretation fields.")
-        report.update(extra)
+    if set(extra) & set(report):
+        raise ValueError("provenance cannot override explicit import context or interpretation fields.")
+    report.update(extra)
     long.attrs["provenance"] = deepcopy(report)
     long.attrs["cellphonedb_schema_version"] = 1
     return {"schema_version": 1, "interactions": long, "population_coverage": coverage,

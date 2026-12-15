@@ -38,6 +38,12 @@ Inputs may be DataFrames or local TSV/CSV paths. `means` requires
 cell-type-pair columns. Optional result tables must contain exactly the same
 interaction IDs and pair columns; order may differ. Conflicting metadata,
 duplicate IDs, ambiguous pair labels, and invalid numeric values are rejected.
+Categorical labels (including unused categories and different molecular-partner
+vocabularies) are normalized on private working copies; original input tables
+retain their values and dtypes. A header-only native table without pair columns
+is accepted only with a nonempty explicit catalog and valid planned population
+pairs. Planned unavailable scores stay missing. Native measurements contradicting
+absent/unmeasured populations are rejected before any requested pair selection.
 
 This illustrative call assumes the files and run metadata have already been
 created by an external workflow:
@@ -246,12 +252,23 @@ unavailable rows, never zero scores. DataFrame receipts include a CSV-encoded
 SHA-256; file receipts hash original bytes. All inputs are copied. CellPhoneDB
 remains optional and is never executed by these APIs.
 
+The compatibility `metadata.source_sha256` keeps `catalog` and `pairs` aliases
+alongside `interaction_catalog` and `population_pairs`; `estimate_meaning` and
+`limitations` retain the original interpretation fields. A/B component-count,
+state and support-status output names are reserved: native metadata using these
+names is rejected rather than silently overwritten.
+
 `source_id` qualifies the dataset; `sample_id` identifies one specimen or one
 condition-specific aliquot; `donor_id` identifies the biological individual.
 A biological donor may supply both communicating populations. For paired designs,
 use different sample IDs for the two aliquots and repeat the biological donor ID.
 Keep processing `pool_id` separate. The same source/sample cannot change condition
 or biological donor in an evidence join.
+For compatibility, `provenance.donor_id` and `provenance.pool_id` supply those
+identities when the corresponding explicit arguments are absent. Matching
+nonmissing identities are accepted; conflicts are rejected before coverage
+validation. Missing values cannot replace a known identity. `biological_unit`
+is not automatically reinterpreted as a donor, sample or communication role.
 
 For an explicit v5 `Ligand-Receptor` annotation, partner A is the ligand and its
 population is the **sender**; partner B is the receptor and its population is the
