@@ -170,4 +170,5 @@ jobs:
           tests/test_ambiguity_panel.py tests/test_consensus_panel.py tests/test_highlight_topk_cells.py
           tests/test_paga_visual_upgrades.py tests/test_paga_pie_abundance.py tests/test_velocity_field.py
           tests/test_state_flow_upgrades.py tests/test_density_visual_upgrades.py tests/test_geometry_velocity_interpretation.py tests/test_geometry_dynamics_atlas.py tests/test_embedding_facets.py tests/test_state_reporting.py
+          tests/test_cellphonedb.py tests/test_communication_evidence.py
           tests/test_robust_shift.py tests/test_explain_shift.py tests/test_shift_explanation_plots.py tests/pl -q

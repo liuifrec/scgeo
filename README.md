@@ -32,9 +32,11 @@ for displacement, representation stability, local geometry, and dynamics.
 
 **Learn with known answers.** The [illustrated simulation guide](https://github.com/liuifrec/scgeo-notebooks/blob/main/docs/SIMULATION_DESIGN.md) explains how the tutorial data are generated: planted state shifts, constructed velocity fields, opposing local gene responses, and a deliberately sparse control population. The [12 executable notebooks](https://github.com/liuifrec/scgeo-notebooks/blob/main/notebooks/tutorials/v0.2.0/README.md) let you reproduce these examples using ScGeo 0.2.0; lessons 00–10 require no dataset downloads. Simulated inputs test software behavior, not biological mechanisms.
 
-**ScGeo 0.2.1 visualization update:** The [visualization patch](https://github.com/liuifrec/scgeo/blob/main/docs/COMPASS_EVIDENCE.md#adaptive-summary-layout-planned-021) is tagged at the tested source tree. The [Bioconda 0.2.1 recipe update](https://github.com/bioconda/bioconda-recipes/pull/72261) was merged on 29 November 2026. See [distribution status](docs/BIOCONDA.md) for the exact source checksum and channel-installation verification procedure. Recipe acceptance is not a fresh channel-installation test.
+**ScGeo 0.2.1 visualization update:** The [visualization patch](https://github.com/liuifrec/scgeo/blob/main/docs/COMPASS_EVIDENCE.md#adaptive-summary-layout-planned-021) is tagged at the tested source tree. The [Bioconda 0.2.1 recipe update](https://github.com/bioconda/bioconda-recipes/pull/72261) was merged on 29 November 2026. See [distribution status](https://github.com/liuifrec/scgeo/blob/main/docs/BIOCONDA.md) for the exact source checksum and channel-installation verification procedure. Recipe acceptance is not a fresh channel-installation test.
 
 **Explore real biological output.** The [public native ScGeo 0.2.1 gallery](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) contains 41 unchanged native figures from three public studies (GSE280305 hematopoietic recovery, GSE249479 HSPC inflammation, and GSE211713 mouse-lung radiation response), alongside 11 aggregate molecular illustrations. Browse the figures and lightweight results notebooks without downloading the expression matrices or installing ScGeo. The full workflows and provenance remain in the companion repository. These examples preserve the original sample scope; they do not establish trajectories or causal regulation.
+
+**Development: connect state changes to candidate signals.** The [communication evidence guide](https://github.com/liuifrec/scgeo/blob/main/docs/COMMUNICATION.md) describes a lightweight CellPhoneDB importer and explicit joins to sample-level receiver programs and scGeo state effects. These APIs preserve interaction direction, coverage, missingness and provenance. Install this feature source to use them; they are not part of the published 0.2.1 distribution.
 
 **New in ScGeo 0.2.0:** One command composes available cell-state,
 projected-velocity, PAGA, and stored evidence views, without rerunning an
@@ -166,7 +168,7 @@ python -m pip install "scgeo[scanpy]==0.2.0"
 conda search --override-channels -c conda-forge -c bioconda scgeo=0.2.1
 ````
 
-Once the matching build is listed, follow the [fresh-environment installation and smoke check](docs/BIOCONDA.md#verify-the-channel-installation). The recipe merge is verified; this repository has not yet recorded a fresh installation of the distributed 0.2.1 conda artifact. The pinned pip examples above remain the verified 0.2.0 baseline; they are not a claim that newer PyPI versions are absent. Native Windows users should use pip or conda-plus-pip.
+Once the matching build is listed, follow the [fresh-environment installation and smoke check](https://github.com/liuifrec/scgeo/blob/main/docs/BIOCONDA.md#verify-the-channel-installation). The recipe merge is verified; this repository has not yet recorded a fresh installation of the distributed 0.2.1 conda artifact. The pinned pip examples above remain the verified 0.2.0 baseline; they are not a claim that newer PyPI versions are absent. Native Windows users should use pip or conda-plus-pip.
 
 ## A first analysis
 
