@@ -1,6 +1,6 @@
 # Explain a measured state displacement
 
-These APIs are included in the 0.2.0 release source; see [Installation](INSTALLATION.md) for the verified index release or a pinned source installation.
+[Overview](OVERVIEW.md) · [Installation](INSTALLATION.md) · [Quick start](QUICKSTART.md) · [Mouse lung example](https://github.com/liuifrec/scgeo-notebooks/blob/main/notebooks/applications/results/gse211713/README.md)
 
 `scgeo.tl.explain_shift()` connects a stored ScGeo displacement to genes and
 gene programs in the expression matrix that generated its representation.
@@ -19,10 +19,7 @@ perturbing that gene would cause or reverse the state change.
 [Executable synthetic gallery](../examples/explain_shift_gallery.py) ·
 [Citing ScGeo](CITING.md)
 
-> **Development API:** These functions are available in the development
-> checkout containing this guide. Install that checkout with
-> `python -m pip install -e .` or pin a reviewed commit. The example uses
-> simulated inputs; it does not reproduce a biological study.
+The APIs below have shipped since ScGeo 0.2.0. The gallery uses simulated data. For an example with independent mice, compare [expression changes with signed contributions](https://github.com/liuifrec/scgeo-notebooks/blob/main/notebooks/applications/results/gse211713/figures/03_col3a1.svg).
 
 ## Rendered synthetic example
 

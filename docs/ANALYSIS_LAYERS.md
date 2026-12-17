@@ -1,17 +1,6 @@
 # Analysis layers
 
-## Molecular explanation (development)
-
-`scgeo.tl.explain_shift` accounts for a stored displacement using a verified
-affine expression map and the numerical mean/geometric-median center weights.
-The signed gene contributions reconstruct the measured displacement to the
-reported numerical tolerance. Program sums, local contrasts, sample proportions,
-and optional supplied signed-regulon responses remain distinct evidence tables.
-Sample-bootstrap stability conditions on the observed representation and axis;
-it does not resolve self-inclusion or establish causal regulators. The status
-`ok` means a nonzero contrast meets the requested coverage, not that its biology
-is independently validated. Attached representation labels are copied from the
-explicitly supplied compatible result, not recomputed. See [the workflow](EXPLAIN_SHIFT.md).
+[Overview](OVERVIEW.md) · [Quick start](QUICKSTART.md) · [Interpret results](RESULT_INTERPRETATION.md) · [Workflows](COMPANION_NOTEBOOKS.md)
 
 ## Robust shift
 
@@ -62,6 +51,23 @@ descriptive unless the design supplies a valid biological-sample analysis.
 See [Result interpretation](RESULT_INTERPRETATION.md) for recommended reporting
 language.
 
+<a name="molecular-explanation-development"></a>
+
+## Molecular explanation
+
+`scgeo.tl.explain_shift` accounts for a stored displacement using a verified
+affine expression map and the numerical mean/geometric-median center weights.
+The signed gene contributions reconstruct the measured displacement to the
+reported numerical tolerance. Program sums, local contrasts, sample proportions,
+and optional supplied signed-regulon responses remain distinct evidence tables.
+Sample-bootstrap stability conditions on the observed representation and axis;
+it does not resolve self-inclusion or establish causal regulators. The status
+`ok` means a nonzero contrast meets the requested coverage, not that its biology
+is independently validated. Attached representation labels are copied from the
+explicitly supplied compatible result, not recomputed. See [the workflow](EXPLAIN_SHIFT.md).
+
 ## Regulatory and communication evidence
 
-`get.cellphonedb_results` imports upstream candidate interactions; `get.communication_evidence` joins them to explicit sample contrasts, state effects and receiver programs. Molecular geometry, supplied regulatory evidence and communication remain separate objects. Shared RNA or annotation inputs do not establish independent validation. See [Communication](COMMUNICATION.md) for identities, missingness, complex-subunit requirements and statistical meanings.
+**Development source required.** [Install a pinned revision](INSTALLATION.md#development-installation) to use `get.cellphonedb_results` and `get.communication_evidence`. A donor identifies a biological replicate. A sender or receiver identifies a cell population. A ligand or receptor identifies a molecular partner. Keep all three levels explicit when joining interactions to receiver programs and state effects.
+
+The [communication guide](COMMUNICATION.md) covers complex subunits, missing data and sample coverage. Shared RNA measurements or annotations can produce agreement between analyses without independent validation.
