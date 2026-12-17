@@ -12,7 +12,7 @@
 - Wrap long automatic graph labels, consider wider deterministic callout positions, and keep manual offsets and numerical anchors unchanged.
 - Use multi-row sample-center plots by default for more than three states, with common coordinate scales; allow a two-panel geometry/evidence atlas to use the adaptive evidence strip.
 - Present readable coverage labels and use uniform explicit contrast labels in exported report tables when provenance is absent.
-- Statistical estimators, input data, manuscript checkpoints and the production 0.2.0 package are unchanged. The visualization candidate passed PR CI, and the companion [real-data gallery](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) preserves the native outputs from the tested source. The upstream [Bioconda update](https://github.com/bioconda/bioconda-recipes/pull/72261) merged on 29 November 2026; see [distribution status](docs/BIOCONDA.md) for the recipe record and remaining channel-installation verification.
+- Statistical estimators, input data, manuscript checkpoints and the production 0.2.0 package are unchanged. The visualization candidate passed PR CI, and the companion [real-data gallery](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) preserves the native outputs from the tested source. See the [PyPI file hashes](docs/RELEASING.md) and [Bioconda build and import check](docs/BIOCONDA.md#observed-jupyterhub-installation).
 
 ## 0.2.0 — 26 November 2026
 

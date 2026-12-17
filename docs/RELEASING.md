@@ -2,12 +2,19 @@
 
 ## Current release status
 
-The 0.2.1 visualization update is tagged at `4ad729e87c4ed27490fed1a9c95a41e0083d716f`, with the same source tree as the tested PR #30 candidate `683228b1c52808d3cc5df2de5f6e104932c29328`. The PR's documentation, packaging and release-check workflows passed (15 successful jobs; two publication-only skips). The companion [native public-data gallery](https://github.com/liuifrec/scgeo-notebooks/blob/9aa5631a1b9399453e81dedbd9668f7c652ac2d3/notebooks/applications/results/README.md) records the completed 0.2.1 source runs. The [Bioconda 0.2.1 autobump](https://github.com/bioconda/bioconda-recipes/pull/72261) merged on 29 November 2026; its declared sdist SHA256 is recorded in [Bioconda status](BIOCONDA.md). This is independent evidence of an accepted recipe, not a substitute for recording the original tag-push staging run, production promotion and live-index hashes, or fresh channel installation. Do not recreate or move the existing tag or re-upload an existing version. The verified production 0.2.0 release record below remains unchanged.
+[ScGeo 0.2.1 on PyPI](https://pypi.org/project/scgeo/0.2.1/#files) was published on 27 November 2026. The [tagged revision](https://github.com/liuifrec/scgeo/tree/4ad729e87c4ed27490fed1a9c95a41e0083d716f) shares its source tree with the tested PR #30 candidate `683228b1c52808d3cc5df2de5f6e104932c29328`. The PR passed 15 jobs with two publication-only skips. The [native gallery](https://github.com/liuifrec/scgeo-notebooks/blob/main/notebooks/applications/results/README.md) records which source generated the figures.
+
+| Distribution | SHA-256 verified against [PyPI metadata](https://pypi.org/pypi/scgeo/0.2.1/json) |
+| --- | --- |
+| `scgeo-0.2.1-py3-none-any.whl` | `cb8c14b1545afc1e74ce2eb3260fe934ba3a1acdfd17695557ce776389957705` |
+| `scgeo-0.2.1.tar.gz` | `ad68e4a8261cad89e238807a16f816fbd4f5021e712e6ef9eecee2e729ba0774` |
+
+A fresh [pip installation](INSTALLATION.md) on Linux with Python 3.12 passed `pip check` and the [synthetic example](QUICKSTART.md#try-the-complete-example). The [Bioconda record](BIOCONDA.md) documents the merged recipe and a JupyterHub terminal import of build `pyhdfd78af_0`. Each check applies to its own distribution. Preserve the published tags and files.
 
 The first production release, ScGeo 0.1.0, was published on
 [PyPI](https://pypi.org/project/scgeo/0.1.0/) on 15 October 2026. Native Bioconda
 publication began with the now-merged [PR #70318](https://github.com/bioconda/bioconda-recipes/pull/70318); later upstream updates are tracked in [Bioconda status](BIOCONDA.md).
-ScGeo 0.2.0 was published on [production PyPI](https://pypi.org/project/scgeo/0.2.0/) on 26 November 2026. The verified public installation is `python -m pip install scgeo==0.2.0`. User commands are in [Installation](INSTALLATION.md).
+ScGeo 0.2.0 was published on [production PyPI](https://pypi.org/project/scgeo/0.2.0/) on 26 November 2026. The [tutorial series](https://github.com/liuifrec/scgeo-notebooks/blob/main/notebooks/tutorials/v0.2.0/README.md) keeps that version pinned.
 
 The historical 0.1.0 production promotion remains documented in
 [the publication record](PYPI_PUBLICATION.md). Do not modify the original tag,
