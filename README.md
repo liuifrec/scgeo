@@ -1,4 +1,6 @@
-<img align="right" width="150" src="https://raw.githubusercontent.com/liuifrec/scgeo/111f46d13e79c8cf828458245d438081d7d69fc9/docs/assets/ScGeo_logo.png" alt="ScGeo compass and branching cells">
+<p align="center">
+  <img width="340" src="https://raw.githubusercontent.com/liuifrec/scgeo/111f46d13e79c8cf828458245d438081d7d69fc9/docs/assets/ScGeo_logo.png" alt="ScGeo compass and branching cells">
+</p>
 
 # ScGeo
 
