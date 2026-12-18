@@ -6,7 +6,7 @@
 
 **Measure how cell states shift across conditions.** ScGeo is a Python package for single-cell data. Use an AnnData object to compare biological samples, check whether a shift persists across representations and relate its direction to RNA velocity.
 
-**[Install](https://github.com/liuifrec/scgeo/blob/main/docs/INSTALLATION.md) · [Quick start](https://github.com/liuifrec/scgeo/blob/main/docs/QUICKSTART.md) · [Guides](https://github.com/liuifrec/scgeo/blob/main/docs/OVERVIEW.md) · [API reference](https://github.com/liuifrec/scgeo/blob/v0.2.1/docs/api_reference.md) · [Notebooks](https://github.com/liuifrec/scgeo-notebooks) · [Paper](https://doi.org/10.1093/bioadv/vbag266)**
+**[Install](https://github.com/liuifrec/scgeo/blob/main/docs/INSTALLATION.md) · [Quick start](https://github.com/liuifrec/scgeo/blob/main/docs/QUICKSTART.md) · [Plotting gallery](https://github.com/liuifrec/scgeo/blob/main/docs/PLOTTING_GALLERY.md) · [Guides](https://github.com/liuifrec/scgeo/blob/main/docs/OVERVIEW.md) · [API reference](https://github.com/liuifrec/scgeo/blob/v0.2.1/docs/api_reference.md) · [Notebooks](https://github.com/liuifrec/scgeo-notebooks) · [Paper](https://doi.org/10.1093/bioadv/vbag266)**
 
 ## Do two stimuli shift cells in the same direction?
 
@@ -66,17 +66,21 @@ Read `delta_norm` as the distance between condition centers in the chosen repres
 | Which genes contribute to the shift? | [Signed contributions, programs and response curves](https://github.com/liuifrec/scgeo/blob/main/docs/EXPLAIN_SHIFT.md) |
 | What if a state is rare in controls? | [Sample coverage, expression and PAGA composition](https://github.com/liuifrec/scgeo/blob/main/docs/CONDITION_SPARSE_STATES.md) |
 | Do shifts agree with a fitted velocity field? | [Alignment, discordance and missing evidence](https://github.com/liuifrec/scgeo/blob/main/docs/GEOMETRY_VELOCITY_INTERPRETATION.md) |
-| Which results can I show together? | [State response compass](https://github.com/liuifrec/scgeo/blob/main/docs/COMPASS_EVIDENCE.md) · [Geometry and dynamics atlas](https://github.com/liuifrec/scgeo/blob/main/docs/GEOMETRY_DYNAMICS_ATLAS.md) · [Plot gallery](https://github.com/liuifrec/scgeo/blob/main/docs/PLOTTING_GALLERY.md) |
+| Which results can I show together? | [State response compass](https://github.com/liuifrec/scgeo/blob/main/docs/COMPASS_EVIDENCE.md) · [Geometry and dynamics atlas](https://github.com/liuifrec/scgeo/blob/main/docs/GEOMETRY_DYNAMICS_ATLAS.md) |
 
 **Development source only.** The [CellPhoneDB guide](https://github.com/liuifrec/scgeo/blob/main/docs/COMMUNICATION.md) connects candidate interactions with receiver programs and state shifts. These functions require a source revision newer than the 0.2.1 release.
 
 ## Plotting examples
 
-![Pancreas E15.5 cells with projected velocity shown as grid arrows on the left and streamlines on the right.](https://raw.githubusercontent.com/liuifrec/scgeo/111f46d13e79c8cf828458245d438081d7d69fc9/docs/assets/real_pancreas_velocity.png)
+**[Browse the full plotting gallery →](https://github.com/liuifrec/scgeo/blob/main/docs/PLOTTING_GALLERY.md)**
 
-*Two views of the same 2,531 pancreatic cells. ScGeo displays the UMAP and fitted velocities supplied with the CellRank dataset. Both panels depend on the same model.*
+**Why do the streamlines stop before the upper island?** In this synthetic example, the gap contains no cells, so ScGeo leaves it blank. The teal streamlines show local direction where enough nearby cells have consistent vectors.
 
-[Full-size figure](https://github.com/liuifrec/scgeo/blob/main/docs/assets/real_pancreas_velocity.png) · [Recreate this plot](https://github.com/liuifrec/scgeo/blob/main/docs/REAL_DATA_PLOTTING.md) · [Compare conditions](https://github.com/liuifrec/scgeo/blob/main/docs/EMBEDDING_FACETS.md) · [Interpret a report](https://github.com/liuifrec/scgeo/blob/main/docs/RESULT_INTERPRETATION.md)
+![Synthetic branching velocity field with a gap before the upper island. Open circles mark control state centers and filled dots mark treated centers.](https://raw.githubusercontent.com/liuifrec/scgeo/a971251e85c98f9c24e1b081645de88e96f0354b/docs/assets/velocity_paga_stream.png)
+
+*Open circles mark control state centers. Filled dots mark treated centers. The streamlines interpolate the supplied vectors and cannot establish the paths of individual cells.*
+
+[Full-size figure](https://github.com/liuifrec/scgeo/blob/main/docs/assets/velocity_paga_stream.png) · [Recreate this plot](https://github.com/liuifrec/scgeo/blob/main/docs/VELOCITY_FIELDS.md#run-the-offline-gallery) · [Compare conditions](https://github.com/liuifrec/scgeo/blob/main/docs/EMBEDDING_FACETS.md) · [Pancreas example](https://github.com/liuifrec/scgeo/blob/main/docs/REAL_DATA_PLOTTING.md#pancreas-render-the-upstream-projected-velocity) · [Interpret a report](https://github.com/liuifrec/scgeo/blob/main/docs/RESULT_INTERPRETATION.md)
 
 ## Controlled benchmarks
 
